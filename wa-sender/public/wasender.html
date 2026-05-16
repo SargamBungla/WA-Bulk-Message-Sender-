@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WA Sender - WhatsApp Bulk Message Sender</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <div class="logo">WA</div>
+                <h1>WA Sender</h1>
+            </div>
+            <p>Send bulk WhatsApp messages efficiently</p>
+        </header>
+
+        <!-- Connection Status Card -->
+        <div class="status-card">
+            <div class="status-indicator">
+                <span class="dot disconnected" id="statusDot"></span>
+                <span id="statusText">Disconnected - Scan QR Code to Connect</span>
+            </div>
+            <div id="qrContainer" style="display: none;">
+                <p style="margin-top: 15px; color: #666;">Scan this QR code with WhatsApp on your phone</p>
+                <div id="qrcode"></div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Contacts Section -->
+            <div class="card">
+                <h2>📞 Contacts</h2>
+                
+                <!-- Manual Entry -->
+                <div class="form-group">
+                    <label>Add Contact Manually</label>
+                    <div class="contact-input-section">
+                        <div class="country-select">
+                            <span class="flag">🇮🇳</span>
+                            <select id="countryCode">
+                                <option value="91">+91</option>
+                                <option value="1">+1</option>
+                                <option value="44">+44</option>
+                                <option value="971">+971</option>
+                                <option value="86">+86</option>
+                            </select>
+                        </div>
+                        <input type="text" id="phoneInput" placeholder="Enter 10-digit phone number">
+                        <button class="btn-add" onclick="addContact()">Add</button>
+                    </div>
+                    <small>Enter phone numbers without country code</small>
+                </div>
+
+                <!-- Contact List Display -->
+                <div class="contacts-display">
+                    <div class="contacts-header">
+                        <span id="contactCount">Numbers: 0</span>
+                        <button class="btn-clear" onclick="clearContacts()">🗑️ Clear All</button>
+                    </div>
+                    <div class="contacts-list" id="contactsList">
+                        <div class="contacts-empty">No contacts added yet</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CSV Import Section -->
+            <div class="card">
+                <h2>📁 Import Contacts from CSV/TXT</h2>
+                <p style="color:#666; margin-bottom:15px;">
+                    Upload CSV with format: <strong>Name,Number</strong> or just numbers (one per line)
+                </p>
+                <input type="file" id="csvFile" accept=".csv,.txt" style="display:none;" onchange="handleCSVImport(event)">
+                <button onclick="document.getElementById('csvFile').click()" style="padding:12px 30px; background:#2196F3; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:1em;">
+                    📂 Choose File
+                </button>
+                <p style="margin-top:10px; color:#888; font-size:0.9em;">
+                    📌 Supported formats: CSV (Name,Number) or TXT (numbers only)
+                </p>
+            </div>
+
+            <!-- Message Box -->
+<div class="card">
+    <h2>💬 Message Box</h2>
+    <p style="color:#666; margin-bottom:10px; padding:10px; background:#fff3cd; border-radius:5px; border-left:4px solid #ffc107;">
+        💡 <strong>Tip:</strong> Use <code>{name}</code> in your message for personalization!
+        <br>Example: "Hello {name}" will become "Hello Kedar Singh", "Hello Vinay" etc.
+    </p>
+    <textarea id="messageBox" rows="8" placeholder="Example:&#10;Hello {name} 👋&#10;&#10;Techno Kaksha – Learn Coding, Build Your Future!&#10;&#10;Want to become a programmer? Join us today!" style="width:100%; padding:15px; border:2px solid #ddd; border-radius:8px; font-family:inherit;"></textarea>
+    
+    <!-- Attachment Section -->
+    <div class="attachment-section">
+        <label class="attachment-label">
+            <input type="checkbox" id="attachFileToggle" onchange="toggleAttachment()">
+            📎 Attach a file
+        </label>
+        
+        <div id="fileUploadSection" style="display: none; margin-top: 10px;">
+            <input type="file" id="attachmentFile" accept="image/*,.pdf,.doc,.docx,.txt" style="display: none;" onchange="handleFileSelect(event)">
+            <button class="btn-choose-file" onclick="document.getElementById('attachmentFile').click()">
+                📂 Choose File
+            </button>
+            <div id="fileInfo" style="margin-top: 10px;"></div>
+            <small style="color: #888; display: block; margin-top: 5px;">Supported: Images (JPG, PNG), PDF, DOC, TXT (Max 16MB)</small>
+        </div>
+    </div>
+    
+    <button class="btn-template" onclick="saveTemplate()" style="margin-top:10px; padding:8px 20px; background:#9C27B0; color:white; border:none; border-radius:6px; cursor:pointer;">
+        Save as Template
+    </button>
+</div>
+            <!-- Time Gap Settings -->
+            <div class="card">
+                <h2>⏱️ Time Gap Between Messages</h2>
+                <div class="time-gap-section">
+                    <div class="toggle-switch">
+                        <label class="switch">
+                            <input type="checkbox" id="randomGapToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <span>Random time gap: </span>
+                    </div>
+                    <div class="gap-inputs">
+                        <input type="number" id="minGap" value="5" min="0"> to 
+                        <input type="number" id="maxGap" value="10" min="0"> sec
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Settings -->
+            <div class="card">
+                <h2>📦 Split Messages into Batches</h2>
+                <div class="batch-section">
+                    <div class="toggle-switch">
+                        <label class="switch">
+                            <input type="checkbox" id="batchToggle">
+                            <span class="slider"></span>
+                        </label>
+                        <span>Send in batches of </span>
+                    </div>
+                    <div class="batch-inputs">
+                        <input type="number" id="batchSize" value="10" min="1" disabled> 
+                        <span>msgs and wait for</span>
+                        <input type="number" id="batchWait" value="5" min="1" disabled> 
+                        <span>min after every batch</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Send Button -->
+            <div class="card">
+                <button class="btn btn-primary" id="sendBtn" onclick="startSending()" disabled>
+                    Send Messages
+                </button>
+            </div>
+
+            <!-- Progress & Stats Card -->
+            <div class="card">
+                <h2>📊 Progress & Statistics</h2>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Total</span>
+                        <span class="stat-value" id="totalStat">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Sent</span>
+                        <span class="stat-value sent" id="sentStat">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Failed</span>
+                        <span class="stat-value failed" id="failedStat">0</span>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar">0%</div>
+                </div>
+
+                <button class="btn btn-danger" id="stopBtn" onclick="stopSending()" disabled>
+                    Stop Sending
+                </button>
+            </div>
+
+            <!-- Activity Log Card -->
+            <div class="card">
+                <h2>📝 Activity Log</h2>
+                <div class="log-container" id="logContainer">
+                    <div class="log-empty">No activity yet. Start sending messages to see logs.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Banner -->
+        <div class="info-banner">
+            <div class="banner-content">
+                <h3>🛡️ Reduce Banning, Go Meta Official, No New App Needed</h3>
+                <p>✅ Lower risk of banning, even with more messages.</p>
+            </div>
+        </div>
+
+
+        <footer>
+            <p><strong>WA Sender</strong> - WhatsApp Bulk Messaging Tool</p>
+            <p>⚠️ Use responsibly and comply with WhatsApp's Terms of Service</p>
+            <p>Made with ❤️ for legitimate business use only</p>
+        </footer>
+    </div>
+
+
+
+    <script src="script-backend.js"></script>
+</body>
+</html>
